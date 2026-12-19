@@ -1,16 +1,39 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Crystal People
 
-Currently, two official plugins are available:
+An employee performance management application with manager and employee workspaces.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Manager dashboard with team overview and review completion.
+- Employee directory with monthly performance reviews.
+- Performance ratings for output quality, attendance, and teamwork.
+- Employee performance history and feedback timeline.
+- Team performance charts and employee rankings.
+- AI-powered performance insights using Google Gemini.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Technology Stack
 
-## Expanding the ESLint configuration
+- React and Vite
+- Supabase (PostgreSQL)
+- Google Gemini API
+- Recharts
+- Tailwind CSS
+- Vercel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+Configure the required environment variables in `.env` and `.env.local`. Never commit API keys or secrets.
+
+## AI Insights
+
+Gemini generates advisory feedback based on review ratings and manager comments. Suggestions are intended to support constructive feedback, not make employment decisions.
+
+## Demo Security Note
+
+This project uses demo data and simplified role switching. Production deployment should implement Supabase authentication, role-based access controls, and employee-specific Row Level Security policies.
