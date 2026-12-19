@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import {
@@ -37,13 +36,8 @@ function App() {
             .order("review_month", { ascending: false })
         ]);
 
-        if (employeeResult.error) {
-          throw employeeResult.error;
-        }
-
-        if (reviewResult.error) {
-          throw reviewResult.error;
-        }
+        if (employeeResult.error) throw employeeResult.error;
+        if (reviewResult.error) throw reviewResult.error;
 
         setEmployees(employeeResult.data || []);
         setReviews(reviewResult.data || []);
@@ -81,7 +75,6 @@ function App() {
       ? Math.round((reviewedEmployees / employees.length) * 100)
       : 0;
 
-  // Employee performance ranking
   const employeeRankings = employees
     .map((employee) => {
       const employeeReviews = reviews.filter(
@@ -111,7 +104,6 @@ function App() {
     .filter((employee) => employee.reviewCount > 0)
     .sort((a, b) => b.average - a.average);
 
-  // Team category averages
   const categoryAverages = [
     {
       label: "Output Quality",
@@ -511,6 +503,46 @@ function ReviewForm({ employee, onClose, onSaved }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiInsights, setAiInsights] = useState("");
+  const [aiError, setAiError] = useState("");
+
+  // Generate AI performance insights using the Vercel API
+  async function generateAIInsights() {
+    setAiLoading(true);
+    setAiError("");
+    setAiInsights("");
+
+    try {
+      const response = await fetch("/api/insights", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          employeeName: employee.name,
+          outputQuality: scores.output_quality,
+          attendance: scores.attendance,
+          teamwork: scores.teamwork,
+          comment
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to generate insights.");
+      }
+
+      setAiInsights(data.insights);
+    } catch (err) {
+      setAiError(err.message || "AI generation failed.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
+  // Save the monthly review to Supabase
   async function submitReview(e) {
     e.preventDefault();
 
@@ -627,8 +659,43 @@ function ReviewForm({ employee, onClose, onSaved }) {
           onChange={(e) => setComment(e.target.value)}
           rows="4"
           placeholder="Write constructive feedback..."
-          className="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-indigo-500 mb-5"
+          className="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-indigo-500 mb-4"
         />
+
+        {/* AI INSIGHTS BUTTON */}
+        <button
+          type="button"
+          onClick={generateAIInsights}
+          disabled={aiLoading}
+          className="w-full mb-4 bg-violet-600 text-white rounded-xl py-3 font-semibold hover:bg-violet-700 disabled:opacity-50"
+        >
+          {aiLoading
+            ? "Generating AI insights..."
+            : "Generate AI Insights"}
+        </button>
+
+        {aiError && (
+          <p className="text-sm text-red-600 mb-4">
+            {aiError}
+          </p>
+        )}
+
+        {aiInsights && (
+          <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-5">
+            <h4 className="font-bold text-violet-900 mb-2">
+              AI Performance Insights
+            </h4>
+
+            <p className="text-sm text-slate-700 whitespace-pre-wrap">
+              {aiInsights}
+            </p>
+
+            <p className="text-xs text-slate-500 mt-3">
+              AI-generated suggestions are advisory and should be reviewed
+              by the manager.
+            </p>
+          </div>
+        )}
 
         {message && (
           <p
